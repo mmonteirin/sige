@@ -70,3 +70,53 @@ mkdir -p out && find src -name "*.java" > sources.txt && javac -d out @sources.t
 - O sistema usa apenas coleções internas em memória e não realiza persistência em banco de dados.
 - Ao encerrar a execução, todos os dados são perdidos, exceto os valores carregados na inicialização.
 
+## Nova camada Spring Boot + API REST
+
+Foi adicionada uma implementação em Spring Boot para transformar o SIGE em uma API REST com persistência em banco SQL.
+
+- Pasta: `springboot/`
+- Banco de dados: H2 em memória para desenvolvimento, com opção para PostgreSQL via Docker
+- Recursos principais:
+  - entidades JPA para usuários, eventos, participantes e ingressos
+  - repositórios Spring Data JPA
+  - controller REST com endpoints de autenticação, CRUD e emissão/validação de ingressos
+  - tratamento de erros em formato JSON
+
+### Como executar
+
+```bash
+cd springboot
+mvn spring-boot:run
+```
+
+### Endpoints principais
+
+- Health: `GET /api/health`
+- Eventos: `GET /api/eventos`, `POST /api/eventos`, `GET /api/eventos/{id}`, `PUT /api/eventos/{id}`, `DELETE /api/eventos/{id}`
+- Participantes: `GET /api/participantes`, `POST /api/participantes`, `GET /api/participantes/{id}`, `PUT /api/participantes/{id}`
+- Ingressos: `GET /api/ingressos`, `POST /api/ingressos`, `GET /api/ingressos/{codigo}`, `POST /api/ingressos/validar`
+- Login: `POST /api/login?login=admin&senha=admin123`
+
+### Exemplos com curl
+
+```bash
+curl http://localhost:8080/api/health
+curl http://localhost:8080/api/eventos
+curl -X POST http://localhost:8080/api/participantes \
+  -H "Content-Type: application/json" \
+  -d '{"nome":"Maria","cpf":"222.222.222-22","email":"maria@email.com"}'
+```
+
+### Banco PostgreSQL com Docker
+
+```bash
+cd springboot
+docker-compose up -d
+DB_URL=jdbc:postgresql://localhost:5432/sige DB_DRIVER=org.postgresql.Driver DB_USERNAME=sige DB_PASSWORD=sige123 mvn spring-boot:run
+```
+
+Depois, acesse:
+
+- http://localhost:8080/api/health
+- http://localhost:8080/h2-console
+
